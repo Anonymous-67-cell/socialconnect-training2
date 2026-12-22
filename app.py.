@@ -2,13 +2,13 @@
 from flask import Flask, jsonify, request
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from datetime import datetime
-import sqlite3
-import os
+from database import initialize_database, record_event, get_statistics
 
-app = Flask(__name__)
-
-app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+app = Flask(
+    __name__,
+    static_folder="static",
+    static_url_path="/static"
+)
 
 limiter = Limiter(
     get_remote_address,
@@ -16,65 +16,12 @@ limiter = Limiter(
     default_limits=["60 per minute"]
 )
 
-DATABASE = os.environ.get(
-    "DATABASE_PATH",
-    "training.db"
-)
-
-
-def get_db():
-    connection = sqlite3.connect(DATABASE)
-    connection.row_factory = sqlite3.Row
-    return connection
-
-
-def initialize_database():
-    with get_db() as db:
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS events (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                event_type TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            )
-        """)
+initialize_database()
 
 
 @app.route("/")
 def home():
     return app.send_static_file("index.html")
-
-
-@app.route("/api/training-event", methods=["POST"])
-@limiter.limit("10 per minute")
-def training_event():
-    data = request.get_json(silent=True) or {}
-
-    allowed_events = {
-        "training_started",
-        "quiz_answered",
-        "training_completed"
-    }
-
-    event = data.get("event")
-
-    if event not in allowed_events:
-        return jsonify({
-            "error": "Invalid training event"
-        }), 400
-
-    with get_db() as db:
-        db.execute(
-            """
-            INSERT INTO events (event_type, created_at)
-            VALUES (?, ?)
-            """,
-            (event, datetime.utcnow().isoformat())
-        )
-
-    return jsonify({
-        "success": True,
-        "message": "Training event recorded"
-    })
 
 
 @app.route("/api/health")
@@ -85,16 +32,39 @@ def health():
     })
 
 
+@app.route("/api/training-event", methods=["POST"])
+@limiter.limit("10 per minute")
+def training_event():
+    data = request.get_json(silent=True) or {}
+
+    event = data.get("event")
+
+    allowed = {
+        "training_started",
+        "quiz_answered",
+        "training_completed"
+    }
+
+    if event not in allowed:
+        return jsonify({
+            "error": "Invalid event"
+        }), 400
+
+    record_event(event)
+
+    return jsonify({
+        "success": True
+    })
+
+
 @app.route("/api/admin/stats")
 def admin_stats():
-    # Statistics endpoint intentionally disabled
-    # until administrator authentication is configured.
+    # Keep statistics private until administrator
+    # authentication is configured.
     return jsonify({
-        "error": "Administrator authentication required"
+        "error": "Admin authentication not configured"
     }), 403
 
-
-initialize_database()
 
 if __name__ == "__main__":
     app.run(
