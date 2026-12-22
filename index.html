@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SocialConnect | Cybersecurity Lab</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f0f2f5;
+  color: #1c1e21;
+}
+
+header {
+  background: #1877f2;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.banner {
+  background: #fff3cd;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px #00000012;
+}
+
+h2 {
+  color: #1877f2;
+}
+
+button {
+  background: #1877f2;
+  color: white;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #145dbb;
+}
+
+#answer {
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #606770;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SocialConnect</h1>
+  <p>Cybersecurity Awareness Laboratory</p>
+</header>
+
+<div class="banner">
+  EDUCATIONAL SIMULATION — NOT AN OFFICIAL SOCIAL MEDIA WEBSITE
+</div>
+
+<main>
+
+  <section class="card">
+    <h2>Welcome to Cybersecurity Training</h2>
+
+    <p>
+      Learn how phishing attacks work and discover
+      ways to protect yourself online.
+    </p>
+
+    <p>
+      This platform provides interactive educational
+      activities without collecting real passwords
+      or personal login information.
+    </p>
+
+    <button onclick="startTraining()">
+      Start Training
+    </button>
+  </section>
+
+  <section class="card" id="training">
+    <h2>Phishing Awareness Quiz</h2>
+
+    <p>
+      You receive an unexpected email asking you
+      to verify your account through an unfamiliar
+      website. What should you do?
+    </p>
+
+    <button onclick="checkAnswer(false)">
+      A. Immediately follow the link
+    </button>
+
+    <br><br>
+
+    <button onclick="checkAnswer(true)">
+      B. Verify the sender and website independently
+    </button>
+
+    <br><br>
+
+    <button onclick="checkAnswer(false)">
+      C. Share your password with the sender
+    </button>
+
+    <div id="answer"></div>
+  </section>
+
+  <section class="card">
+    <h2>Safety Guidelines</h2>
+
+    <ul>
+      <li>Never share your passwords.</li>
+      <li>Check website addresses carefully.</li>
+      <li>Enable multi-factor authentication.</li>
+      <li>Avoid suspicious attachments.</li>
+      <li>Report suspicious messages.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  SocialConnect Cybersecurity Lab<br>
+  School Educational Project
+</footer>
+
+<script>
+function startTraining() {
+  document.getElementById("training")
+    .scrollIntoView({behavior: "smooth"});
+}
+
+function checkAnswer(correct) {
+  const output = document.getElementById("answer");
+
+  if (correct) {
+    output.textContent =
+      "Correct! Always verify suspicious messages independently.";
+    output.style.color = "green";
+  } else {
+    output.textContent =
+      "Not quite. Never trust unexpected login requests without verification.";
+    output.style.color = "red";
+  }
+}
+</script>
+
+</body>
+</html>
